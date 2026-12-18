@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Despensa, Macros & Batch</title>
+  <meta name="theme-color" content="#2d6a4f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Despensa" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232d6a4f'/%3E%3Ccircle cx='256' cy='256' r='148' fill='%23f6f4ef'/%3E%3Cpath d='M178 242h156v24c0 46-32 78-78 78s-78-32-78-78v-24z' fill='%232d6a4f'/%3E%3Crect x='196' y='182' width='120' height='26' rx='13' fill='%232d6a4f'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232d6a4f'/%3E%3Ccircle cx='256' cy='256' r='148' fill='%23f6f4ef'/%3E%3Cpath d='M178 242h156v24c0 46-32 78-78 78s-78-32-78-78v-24z' fill='%232d6a4f'/%3E%3Crect x='196' y='182' width='120' height='26' rx='13' fill='%232d6a4f'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --card: #ffffff;
+      --ink: #1f2421;
+      --muted: #5f6962;
+      --accent: #2d6a4f;
+      --accent-soft: #e6f2ec;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --border: #e2e6e3;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding: 14px; }
+    .app { max-width: 980px; margin: 0 auto; display: grid; gap: 14px; padding-bottom: 32px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    h1 { margin: 0; font-size: 1.35rem; }
+    h2 { margin: 0; font-size: 1.05rem; }
+    .badge { font-size: 0.8rem; padding: 5px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    button { cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--ink); padding: 9px 13px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.active { outline: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: grid; gap: 12px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, select, textarea { padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; flex: 1; min-width: 95px; font-size: 0.95rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--border); }
+    .low { background: var(--warn-soft); color: var(--warn); font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; }
+    .ok { background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; }
+    .recipe { border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+    .macros { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); }
+    .alert { background: var(--warn-soft); border: 1px solid #f59e0b; color: #78350f; padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; display: none; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .bar-wrap { display: grid; gap: 4px; font-size: 0.85rem; }
+    .bar { height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--accent); }
+    .bar.over > span { background: var(--danger); }
+    ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+    .shop-item { display: flex; align-items: center; gap: 8px; }
+    hr { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Despensa, Macros & Batch</h1>
+        <div class="muted">100% local en tu dispositivo · Sin envío a servidores</div>
+      </div>
+      <div class="row">
+        <span class="badge" id="modeBadge">Modo: Thermomix</span>
+        <button id="toggleModeBtn">Cambiar a Tradicional</button>
+      </div>
+    </header>
+
+    <div class="alert" id="lowStockAlert"></div>
+
+    <nav class="tabs">
+      <button class="active" data-tab="pantry">Despensa</button>
+      <button data-tab="recipes">Recetas</button>
+      <button data-tab="planner">Plan, Macros y Batch</button>
+      <button data-tab="shopping">Compra y Copia</button>
+    </nav>
+
+    <!-- DESPENSA -->
+    <section id="tab-pantry" class="card">
+      <h2>Añadir / actualizar ingrediente</h2>
+      <form class="row" id="pantryForm">
+        <input id="ingName" placeholder="Ej. Huevos, Avena, Pollo" required />
+        <input id="ingQty" type="number" step="0.1" min="0" placeholder="Cantidad" required style="max-width:100px" />
+        <select id="ingUnit" style="max-width:90px">
+          <option value="g">g</option>
+          <option value="ml">ml</option>
+          <option value="ud">ud</option>
+        </select>
+        <input id="ingMin" type="number" step="0.1" min="0" placeholder="Mínimo" style="max-width:95px" />
+        <label class="row" style="font-size:0.85rem; flex: 0 0 auto;">
+          <input type="checkbox" id="ingEssential" style="min-width:auto; flex:none;" /> Indispensable
+        </label>
+        <button class="primary" type="submit">Guardar</button>
+      </form>
+
+      <table>
+        <thead>
+          <tr><th>Ingrediente</th><th>Stock</th><th>Mín.</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody id="pantryBody"></tbody>
+      </table>
+    </section>
+
+    <!-- RECETAS -->
+    <section id="tab-recipes" class="card" style="display:none">
+      <div class="row" style="justify-content:space-between">
+        <h2>Recetas compatibles</h2>
+        <select id="goalFilter" style="max-width:210px">
+          <option value="all">Todas las necesidades</option>
+          <option value="high-protein">Alta proteína</option>
+          <option value="balanced">Equilibrada</option>
+        </select>
+      </div>
+      <div class="grid" id="recipesList"></div>
+    </section>
+
+    <!-- PLAN, MACROS Y BATCH -->
+    <section id="tab-planner" class="card" style="display:none">
+      <h2>Tus objetivos diarios</h2>
+      <div class="row">
+        <label class="muted">Kcal <input id="goalKcal" type="number" min="1000" max="5000" style="max-width:90px" /></label>
+        <label class="muted">Prot (g) <input id="goalProt" type="number" min="30" max="350" style="max-width:85px" /></label>
+        <label class="muted">Carbs (g) <input id="goalCarb" type="number" min="20" max="600" style="max-width:85px" /></label>
+        <label class="muted">Grasas (g) <input id="goalFat" type="number" min="15" max="200" style="max-width:85px" /></label>
+        <button class="primary" id="saveGoalsBtn">Guardar objetivos</button>
+      </div>
+      <div id="macroBars" class="grid"></div>
+
+      <hr />
+
+      <h2>Plan actual y Batch Cooking</h2>
+      <div class="row">
+        <label class="muted">Raciones por receta (Batch):</label>
+        <input id="batchMultiplier" type="number" min="1" max="8" value="2" style="max-width:90px" />
+        <button class="primary" id="calcBatchBtn">Calcular compra Batch</button>
+      </div>
+      <div id="planList" class="grid"></div>
+      <div id="batchSummary" class="muted"></div>
+    </section>
+
+    <!-- COMPRA Y SEGURIDAD -->
+    <section id="tab-shopping" class="card" style="display:none">
+      <h2>Lista de la compra automática</h2>
+      <ul id="shoppingList"></ul>
+
+      <form class="row" id="manualShopForm">
+        <input id="manualShopInput" placeholder="Añadir artículo manual..." required />
+        <button type="submit">Añadir</button>
+      </form>
+
+      <hr />
+
+      <h2>Copia de seguridad local (JSON)</h2>
+      <div class="muted">Guarda una copia antes de borrar datos del navegador o para pasar tu despensa a otro dispositivo.</div>
+      <div class="row">
+        <button class="primary" id="exportBtn">Exportar copia (.json)</button>
+        <label style="cursor:pointer">
+          <span style="display:inline-block;border:1px solid var(--border);padding:9px 13px;border-radius:10px;font-weight:600;background:#fff;font-size:0.9rem;">Importar copia (.json)</span>
+          <input id="importInput" type="file" accept="application/json" style="display:none" />
+        </label>
+        <button id="requestNotifBtn">Activar avisos</button>
+        <button id="clearDataBtn">Borrar todo</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'despensa_app_tablet_v1';
+    const RECIPES = [
+      {
+        id: 'bowl-pollo',
+        title: 'Bowl de pollo, arroz y brócoli',
+        goal: 'high-protein',
+        kcal: 540, protein: 46, carbs: 58, fat: 11,
+        ingredients: [
+          { name: 'Pollo', qty: 180, unit: 'g' },
+          { name: 'Arroz', qty: 70, unit: 'g' },
+          { name: 'Brócoli', qty: 120, unit: 'g' }
+        ],
+        thermomix: 'Pica el brócoli 4 seg/vel 5. Cuece arroz en el cestillo y pollo con brócoli en Varoma 22 min/Varoma/vel 1.',
+        traditional: 'Cuece el arroz 15 min, saltea el pollo 10 min y cocina el brócoli al vapor 6 min.'
+      },
+      {
+        id: 'tortilla-avena',
+        title: 'Tortilla salada de huevos y avena',
+        goal: 'balanced',
+        kcal: 430, protein: 28, carbs: 36, fat: 18,
+        ingredients: [
+          { name: 'Huevos', qty: 3, unit: 'ud' },
+          { name: 'Avena', qty: 40, unit: 'g' }
+        ],
+        thermomix: 'Mezcla huevos y avena 10 seg/vel 4. Cuaja en sartén antiadherente 3 min por lado.',
+        traditional: 'Bate los huevos con la avena y cuaja en sartén antiadherente 3-4 min por lado.'
+      },
+      {
+        id: 'tortilla-atun',
+        title: 'Tortilla francesa de atún',
+        goal: 'high-protein',
+        kcal: 360, protein: 35, carbs: 4, fat: 22,
+        ingredients: [
+          { name: 'Huevos', qty: 3, unit: 'ud' },
+          { name: 'Atún', qty: 80, unit: 'g' }
+        ],
+        thermomix: 'Bate los huevos 10 seg/vel 4, añade atún escurrido y cuaja en sartén 2 min por lado.',
+        traditional: 'Bate los huevos con el atún escurrido y cuaja en sartén antiadherente 2 min por lado.'
+      },
+      {
+        id: 'crema-calabacin',
+        title: 'Crema ligera de calabacín',
+        goal: 'balanced',
+        kcal: 190, protein: 7, carbs: 18, fat: 9,
+        ingredients: [
+          { name: 'Calabacín', qty: 300, unit: 'g' },
+          { name: 'Aceite de oliva', qty: 10, unit: 'ml' }
+        ],
+        thermomix: 'Cocina el calabacín troceado 20 min/100°C/vel 1. Tritura 1 min/vel 5-10 con el aceite.',
+        traditional: 'Cuece el calabacín 18 min en agua, escurre un poco y tritura con el aceite hasta quedar fino.'
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      mode: 'thermomix',
+      goals: { kcal: 2000, protein: 140, carbs: 200, fat: 65 },
+      pantry: [
+        { name: 'Pollo', qty: 400, unit: 'g', min: 200, essential: true },
+        { name: 'Arroz', qty: 120, unit: 'g', min: 250, essential: true },
+        { name: 'Huevos', qty: 6, unit: 'ud', min: 4, essential: true },
+        { name: 'Avena', qty: 300, unit: 'g', min: 150, essential: false },
+        { name: 'Brócoli', qty: 200, unit: 'g', min: 150, essential: false },
+        { name: 'Atún', qty: 160, unit: 'g', min: 160, essential: true },
+        { name: 'Calabacín', qty: 400, unit: 'g', min: 200, essential: false },
+        { name: 'Aceite de oliva', qty: 500, unit: 'ml', min: 200, essential: true }
+      ],
+      plan: ['bowl-pollo', 'tortilla-avena', 'tortilla-atun'],
+      manualShopping: []
+    };
+
+    let state = loadState();
+    let lastLowIds = '';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getLowEssentials() {
+      return state.pantry.filter(i => i.essential && Number(i.qty) <= Number(i.min));
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderAll() {
+      saveState();
+      const isThermo = state.mode === 'thermomix';
+      document.getElementById('modeBadge').textContent = `Modo: ${isThermo ? 'Thermomix' : 'Tradicional'}`;
+      document.getElementById('toggleModeBtn').textContent = `Cambiar a ${isThermo ? 'Tradicional' : 'Thermomix'}`;
+
+      const low = getLowEssentials();
+      const alertEl = document.getElementById('lowStockAlert');
+      const currentIds = low.map(x => `${x.name}:${x.qty}`).join('|');
+      if (low.length) {
+        alertEl.style.display = 'block';
+        alertEl.textContent = `Stock bajo en indispensables: ${low.map(x => `${x.name} (${x.qty} ${x.unit})`).join(', ')}.`;
+        if (currentIds !== lastLowIds && 'Notification' in window && Notification.permission === 'granted') {
+          new Notification('Despensa', { body: `Queda poco de: ${low.map(x => x.name).join(', ')}` });
+        }
+      } else {
+        alertEl.style.display = 'none';
+      }
+      lastLowIds = currentIds;
+
+      const tbody = document.getElementById('pantryBody');
+      tbody.innerHTML = '';
+      state.pantry.forEach((item, idx) => {
+        const isLow = item.essential && Number(item.qty) <= Number(item.min);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(item.name)}</strong> ${item.essential ? '★' : ''}</td>
+          <td>${item.qty} ${item.unit}</td>
+          <td>${item.min} ${item.unit}</td>
+          <td><span class="${isLow ? 'low' : 'ok'}">${isLow ? 'Reponer' : 'OK'}</span></td>
+          <td><button data-del="${idx}">Borrar</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const filter = document.getElementById('goalFilter').value;
+      const recipesList = document.getElementById('recipesList');
+      recipesList.innerHTML = '';
+      RECIPES.filter(r => filter === 'all' || r.goal === filter).forEach(r => {
+        const inPlan = state.plan.includes(r.id);
+        const div = document.createElement('div');
+        div.className = 'recipe';
+        div.innerHTML = `
+          <strong>${r.title}</strong>
+          <div class="macros">
+            <span>${r.kcal} kcal</span><span>P: ${r.protein}g</span><span>C: ${r.carbs}g</span><span>G: ${r.fat}g</span>
+          </div>
+          <div class="muted">${isThermo ? r.thermomix : r.traditional}</div>
+          <div class="row">
+            <button data-cook="${r.id}">Cocinar y descontar</button>
+            <button data-plan="${r.id}">${inPlan ? 'Quitar del plan' : 'Añadir al plan'}</button>
+          </div>
+        `;
+        recipesList.appendChild(div);
+      });
+
+      document.getElementById('goalKcal').value = state.goals.kcal;
+      document.getElementById('goalProt').value = state.goals.protein;
+      document.getElementById('goalCarb').value = state.goals.carbs;
+      document.getElementById('goalFat').value = state.goals.fat;
+
+      const totals = state.plan.reduce((acc, id) => {
+        const r = RECIPES.find(x => x.id === id);
+        if (!r) return acc;
+        acc.kcal += r.kcal; acc.protein += r.protein; acc.carbs += r.carbs; acc.fat += r.fat;
+        return acc;
+      }, { kcal: 0, protein: 0, carbs: 0, fat: 0 });
+
+      const metrics = [
+        ['Calorías', totals.kcal, state.goals.kcal, 'kcal'],
+        ['Proteínas', totals.protein, state.goals.protein, 'g'],
+        ['Carbohidratos', totals.carbs, state.goals.carbs, 'g'],
+        ['Grasas', totals.fat, state.goals.fat, 'g']
+      ];
+      document.getElementById('macroBars').innerHTML = metrics.map(([label, val, goal, unit]) => {
+        const pct = Math.min(100, Math.round((val / Math.max(1, goal)) * 100));
+        const over = val > goal ? 'over' : '';
+        return `<div class="bar-wrap"><div><strong>${label}:</strong> ${val} / ${goal} ${unit} (${pct}%)</div><div class="bar ${over}"><span style="width:${pct}%"></span></div></div>`;
+      }).join('');
+
+      document.getElementById('planList').innerHTML = state.plan.map(id => {
+        const r = RECIPES.find(x => x.id === id);
+        return r ? `<div class="recipe"><strong>${r.title}</strong><span class="muted">${r.kcal} kcal · ${r.protein}g P · ${r.carbs}g C · ${r.fat}g G</span></div>` : '';
+      }).join('') || '<div class="muted">Aún no hay recetas en tu plan.</div>';
+
+      const shop = document.getElementById('shoppingList');
+      const autoItems = low.map(x => `<li><strong>Indispensable:</strong> ${escapeHtml(x.name)} (reponer sobre ${x.min} ${x.unit})</li>`);
+      const manualItems = state.manualShopping.map((t, i) => `<li class="shop-item"><span>${escapeHtml(t)}</span> <button data-del-shop="${i}" style="padding:2px 7px;font-size:0.78rem;">Quitar</button></li>`);
+      const combined = [...autoItems, ...manualItems];
+      shop.innerHTML = combined.length ? combined.join('') : '<li>Todo en orden, nada pendiente.</li>';
+    }
+
+    document.querySelectorAll('.tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('section[id^="tab-"]').forEach(s => s.style.display = 'none');
+        document.getElementById(`tab-${btn.dataset.tab}`).style.display = 'grid';
+      });
+    });
+
+    document.getElementById('toggleModeBtn').addEventListener('click', () => {
+      state.mode = state.mode === 'thermomix' ? 'traditional' : 'thermomix';
+      renderAll();
+    });
+
+    document.getElementById('pantryForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('ingName').value.trim();
+      const qty = Number(document.getElementById('ingQty').value);
+      const unit = document.getElementById('ingUnit').value;
+      const min = Number(document.getElementById('ingMin').value || 0);
+      const essential = document.getElementById('ingEssential').checked;
+      const existing = state.pantry.find(i => i.name.toLowerCase() === name.toLowerCase());
+      if (existing) Object.assign(existing, { qty, unit, min, essential });
+      else state.pantry.push({ name, qty, unit, min, essential });
+      e.target.reset();
+      renderAll();
+    });
+
+    document.getElementById('pantryBody').addEventListener('click', e => {
+      const idx = e.target.dataset.del;
+      if (idx !== undefined) { state.pantry.splice(Number(idx), 1); renderAll(); }
+    });
+
+    document.getElementById('recipesList').addEventListener('click', e => {
+      const cookId = e.target.dataset.cook;
+      const planId = e.target.dataset.plan;
+      if (cookId) {
+        const recipe = RECIPES.find(r => r.id === cookId);
+        recipe.ingredients.forEach(req => {
+          const item = state.pantry.find(p => p.name.toLowerCase() === req.name.toLowerCase());
+          if (item) item.qty = Math.max(0,
